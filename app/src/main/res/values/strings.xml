@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">消息汇总</string>
+    <string name="listener_label">消息汇总 · 通知读取服务</string>
+    <string name="guard_channel_name">后台守护</string>
+    <string name="guard_notification_title">消息汇总正在运行</string>
+    <string name="guard_notification_text">持续汇总微信、QQ 等应用的新消息通知，点击打开</string>
+</resources>

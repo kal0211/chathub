@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.ChatHub" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:statusBarColor">#FF121417</item>
+        <item name="android:navigationBarColor">#FF121417</item>
+    </style>
+</resources>
