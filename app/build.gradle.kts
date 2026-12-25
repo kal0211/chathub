@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.workbuddy.chathub"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.workbuddy.chathub"
