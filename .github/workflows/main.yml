@@ -72,7 +72,17 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           echo "Using JAVA_HOME=$JAVA_HOME"
           "$JAVA_HOME/bin/java" -version
-          gradle assembleDebug --no-daemon --stacktrace
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$STATUS" -ne 0 ]; then
+            echo ""
+            echo "========== ERROR SUMMARY (bottom of log) =========="
+            grep -n -E "^e: |What went wrong:|FAILURE:|Could not |^> Task .* FAILED|error:" build.log | head -60
+            echo "==================================================="
+            exit "$STATUS"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
