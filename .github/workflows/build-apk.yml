@@ -1,0 +1,83 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        id: setup-java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.7
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+          chmod +x gradle-8.7/bin/gradle
+          echo "$(pwd)/gradle-8.7/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', '**/gradle.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Build debug APK
+        run: |
+          echo "PATH java: $(command -v java)"
+          java -version
+          echo "setup-java output: ${{ steps.setup-java.outputs.java-home }}"
+
+          JAVA_HOME_CANDIDATES="
+          ${{ steps.setup-java.outputs.java-home }}
+          $(dirname "$(dirname "$(readlink -f "$(command -v java)")")")
+          /usr/lib/jvm/temurin-17-jdk-amd64
+          "
+
+          for d in /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17*/x64 /usr/lib/jvm/*17*; do
+            if [ -x "$d/bin/java" ] && "$d/bin/java" -version 2>&1 | grep -q 'version "17'; then
+              JAVA_HOME_CANDIDATES="$JAVA_HOME_CANDIDATES $d"
+            fi
+          done
+
+          SELECTED=""
+          for candidate in $JAVA_HOME_CANDIDATES; do
+            if [ -n "$candidate" ] && [ -x "$candidate/bin/java" ]; then
+              if "$candidate/bin/java" -version 2>&1 | grep -q 'version "17'; then
+                SELECTED="$candidate"
+                break
+              fi
+            fi
+          done
+
+          if [ -z "$SELECTED" ]; then
+            echo "ERROR: JDK 17 not found"
+            exit 1
+          fi
+
+          export JAVA_HOME="$SELECTED"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          echo "Using JAVA_HOME=$JAVA_HOME"
+          "$JAVA_HOME/bin/java" -version
+          gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatHub-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          if-no-files-found: error
