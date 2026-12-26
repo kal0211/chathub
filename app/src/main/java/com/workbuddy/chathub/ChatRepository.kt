@@ -3,7 +3,6 @@ package com.workbuddy.chathub
 import android.app.Notification
 import android.content.Context
 import android.content.Intent
-import android.os.UserHandle
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -177,17 +176,6 @@ object ChatRepository {
 
     fun openSource(context: Context, sourceKey: String) {
         val info = _sources.value.firstOrNull { it.key == sourceKey } ?: return
-        try {
-            val userContext = context.createContextAsUser(UserHandle.of(info.userId), 0)
-            val intent = userContext.packageManager.getLaunchIntentForPackage(info.packageName)
-            if (intent != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                userContext.startActivity(intent)
-                return
-            }
-        } catch (_: Exception) {
-            Log.w(TAG, "cannot launch as user ${info.userId}, fallback to current user")
-        }
         try {
             val intent = context.packageManager.getLaunchIntentForPackage(info.packageName)
             if (intent != null) {
